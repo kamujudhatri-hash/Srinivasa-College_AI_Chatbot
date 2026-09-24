@@ -1,0 +1,5 @@
+college-chatbot-backend-6-main/venv/
+college-chatbot-backend-6-main/__pycache__/
+__pycache__/
+*.pyc
+.env

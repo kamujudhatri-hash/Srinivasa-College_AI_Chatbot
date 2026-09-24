@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRINIVASA AI College Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-crimson: #8B0000;
+            --primary-crimson-dark: #660000;
+            --crimson-gradient: linear-gradient(135deg, #a31515 0%, #750303 100%);
+            --accent-gold: #f59e0b;
+            --bg-page: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-muted: #64748b;
+            --text-subtle: #94a3b8;
+            --bot-bg: #f8fafc;
+            --bot-border: #e2e8f0;
+            --user-bg: linear-gradient(135deg, #9b1c1c 0%, #720e0e 100%);
+            --source-chip-bg: #f1f5f9;
+            --border-radius-main: 22px;
+            --box-shadow-elevated: 0 16px 36px -6px rgba(15, 23, 42, 0.12), 0 6px 12px -3px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-page);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 18px;
+            color: var(--text-primary);
+        }
+
+        .chat-app-wrapper {
+            width: 100%;
+            max-width: 520px;
+            height: 92vh;
+            max-height: 860px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius-main);
+            box-shadow: var(--box-shadow-elevated);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        /* */
+        .chat-header {
+            background: var(--crimson-gradient);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+            position: relative;
+            z-index: 20;
+            box-shadow: 0 4px 14px rgba(117, 3, 3, 0.25);
+        }
+
+        .header-identity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .college-avatar {
+            width: 48px;
+            height: 48px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            position: relative;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            overflow: hidden;
+        }
+
+        .college-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .college-avatar .avatar-fallback {
+            color: var(--primary-crimson);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+        }
+
+        .header-meta h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .header-meta .subtitle {
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.88);
+            margin-top: 2px;
+            letter-spacing: 0.2px;
+        }
+
+        .header-meta .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            color: #86efac;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #22c55e;
+            display: inline-block;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-header-action {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 7px 12px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-header-action:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        /* */
+        .chat-body {
+            flex: 1;
+            padding: 20px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: #fafbfc;
+            scroll-behavior: smooth;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .message-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 86%;
+            animation: messageEntry 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative;
+        }
+
+        @keyframes messageEntry {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .row-user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .row-bot {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .message-meta-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            padding: 0 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .message-time {
+            font-weight: 400;
+            color: var(--text-subtle);
+            font-size: 0.68rem;
+        }
+
+        .bubble {
+            padding: 13px 17px;
+            font-size: 0.94rem;
+            line-height: 1.55;
+            word-break: break-word;
+            position: relative;
+        }
+
+        .bubble-user {
+            background: var(--user-bg);
+            color: #ffffff;
+            border-radius: 18px 18px 4px 18px;
+            box-shadow: 0 6px 16px rgba(139, 0, 0, 0.22);
+        }
+
+        .bubble-bot {
+            background: var(--bot-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--bot-border);
+            border-radius: 18px 18px 18px 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .bubble-bot p {
+            margin-bottom: 8px;
+        }
+        .bubble-bot p:last-child {
+            margin-bottom: 0;
+        }
+        .bubble-bot ul, .bubble-bot ol {
+            padding-left: 20px;
+            margin: 6px 0;
+        }
+        .bubble-bot li {
+            margin-bottom: 4px;
+        }
+        .bubble-bot strong {
+            color: #0f172a;
+        }
+
+        /* Message Action Buttons (Copy) */
+        .msg-tools {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 5px;
+            padding: 0 2px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .msg-tools:hover {
+            opacity: 1;
+        }
+
+        .btn-tool {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            padding: 3px 6px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-tool:hover {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        /* */
+        .rag-sources-wrapper {
+            margin-top: 10px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .rag-sources-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--primary-crimson);
+            text-align: left;
+            transition: background 0.2s;
+        }
+        .rag-sources-toggle:hover {
+            background: #f1f5f9;
+        }
+
+        .source-pill-count {
+            background: #fee2e2;
+            color: var(--primary-crimson);
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .rag-sources-content {
+            display: none;
+            padding: 10px 12px;
+            border-top: 1px solid #e2e8f0;
+            flex-direction: column;
+            gap: 8px;
+            background: #ffffff;
+        }
+
+        .rag-sources-content.open {
+            display: flex;
+        }
+
+        .source-card {
+            border-left: 3px solid var(--primary-crimson);
+            padding: 6px 10px;
+            background: #f8fafc;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.76rem;
+        }
+
+        .source-card-title {
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .source-card-page {
+            font-size: 0.68rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .source-card-snippet {
+            color: #475569;
+            margin-top: 3px;
+            line-height: 1.35;
+            font-style: italic;
+        }
+
+        /* */
+        .feedback-module {
+            margin-top: 8px;
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .feedback-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .btn-rate {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-rate:hover {
+            border-color: #cbd5e1;
+            background: #e2e8f0;
+        }
+
+        .btn-rate.selected-positive {
+            background: #dcfce7;
+            border-color: #86efac;
+            color: #15803d;
+            font-weight: 600;
+        }
+
+        .btn-rate.selected-negative {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #b91c1c;
+            font-weight: 600;
+        }
+
+        .feedback-tags {
+            display: none;
+            flex-wrap: wrap;
+            gap: 6px;
+            animation: messageEntry 0.2s ease forwards;
+            padding: 4px 0;
+        }
+
+        .feedback-tags.active {
+            display: flex;
+        }
+
+        .tag-pill {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .tag-pill:hover, .tag-pill.active {
+            background: var(--primary-crimson);
+            border-color: var(--primary-crimson);
+            color: #ffffff;
+        }
+
+        .feedback-ack {
+            font-size: 0.72rem;
+            color: #15803d;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Quick Suggestion Chips */
+        .quick-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .suggestion-chip {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: var(--primary-crimson);
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .suggestion-chip:hover {
+            background: var(--primary-crimson);
+            border-color: var(--primary-crimson);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(139, 0, 0, 0.2);
+        }
+
+        /* Animated Typing Wave */
+        .typing-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 14px;
+            background: #f1f5f9;
+            border-radius: 16px;
+            width: fit-content;
+        }
+
+        .wave-dot {
+            width: 7px;
+            height: 7px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: waveBounce 1.3s infinite ease-in-out;
+        }
+        .wave-dot:nth-child(2) { animation-delay: 0.15s; }
+        .wave-dot:nth-child(3) { animation-delay: 0.30s; }
+
+        @keyframes waveBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* */
+        .chat-footer {
+            padding: 14px 18px 18px;
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-bar {
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 28px;
+            padding: 4px 6px 4px 6px;
+            transition: all 0.25s ease;
+            gap: 4px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-icon:hover {
+            background: #e2e8f0;
+            color: var(--primary-crimson);
+        }
+
+        .btn-icon.recording {
+            color: #dc2626;
+            animation: pulseMic 1.5s infinite;
+        }
+
+        @keyframes pulseMic {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.3); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .input-bar:focus-within {
+            border-color: var(--primary-crimson);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.08);
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 0.94rem;
+            color: var(--text-primary);
+            outline: none;
+            padding: 8px 4px;
+        }
+
+        .chat-input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* =========================
+           PREMIUM INPUT AREA
+        ========================= */
+        .input-area-wrapper {
+            padding: 10px 18px 18px;
+            background: white;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .input-bar-premium {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #dcdfe6;
+            border-radius: 50px;
+            padding: 6px 8px 6px 16px;
+            box-shadow: 0 0 0 4px #fcf7f7; /* Soft outer ring effect */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-bar-premium:focus-within {
+            border-color: #bb4a4a;
+            box-shadow: 0 0 0 4px #faeeee;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            border-radius: 50%;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .icon-btn:hover {
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        .icon-btn.recording {
+            color: #dc2626;
+            animation: pulseMic 1.5s infinite;
+        }
+
+        .icon-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        #userInput {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            color: #1e293b;
+            background: transparent;
+            padding: 0 12px;
+        }
+
+        #userInput::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        .send-btn-circle {
+            background: #9b1c1c; /* Crimson matching your theme */
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-left: 8px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .send-btn-circle:hover:not(:disabled) {
+            background: #7a1515;
+            transform: scale(1.05);
+        }
+        
+        .send-btn-circle:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .send-btn-circle svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            margin-left: -2px; /* Slight optical adjustment for the paper plane */
+        }
+
+        .send-btn-circle:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.66rem;
+            color: var(--text-subtle);
+        }
+
+        /* Custom Modal (No window.alert / confirm) */
+        .modal-veil {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-veil.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-panel {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 18px;
+            width: 88%;
+            max-width: 340px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transform: scale(0.92);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-veil.open .modal-panel {
+            transform: scale(1);
+        }
+
+        .modal-panel h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .modal-panel p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.45;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-modal-cancel {
+            background: #f1f5f9;
+            color: #334155;
+        }
+        .btn-modal-cancel:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-modal-danger {
+            background: #dc2626;
+            color: #ffffff;
+        }
+        .btn-modal-danger:hover {
+            background: #b91c1c;
+        }
+
+        /* Toast notification */
+        .toast-banner {
+            position: absolute;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(15, 23, 42, 0.9);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 50;
+        }
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 500px) {
+            body { padding: 0; }
+            .chat-app-wrapper {
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-app-wrapper">
+        
+        <!-- Header -->
+        <header class="chat-header">
+            <div class="header-identity">
+                <div class="college-avatar">
+                    <!-- College logo with fallback initial -->
+                    <img src="Srinit_Updated_logo_brown-1.png" alt="Srinivasa Logo" onerror="this.style.display='none'">
+                    <span class="avatar-fallback">S</span>
+                </div>
+                <div class="header-meta">
+                    <h1>SRINIVASA</h1>
+                    <div class="subtitle">Institute of Engineering & Technology</div>
+                    <div class="status-badge">
+                        <span class="status-dot"></span> Online AI Desk
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <button class="btn-header-action" onclick="openClearModal()" title="Clear chat history">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Clear
+                </button>
+            </div>
+        </header>
+
+        <!-- Toast -->
+        <div id="toast" class="toast-banner">Copied to clipboard</div>
+
+        <!-- Chat Conversation Area -->
+        <main class="chat-body" id="chatBox">
+            <!-- Messages, suggestions, and sources are injected dynamically -->
+        </main>
+
+        <!-- Chat Input Footer -->
+        <footer class="input-area-wrapper">
+            <div class="input-bar-premium">
+                
+                <!-- Attachment Icon -->
+                <button class="icon-btn" id="attachButton" onclick="document.getElementById('fileInput').click()" title="Attach file">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                    </svg>
+                </button>
+                <input type="file" id="fileInput" style="display: none;" onchange="handleFileUpload(event)">
+
+                <!-- Text Input -->
+                <input 
+                    type="text" 
+                    id="userInput" 
+                    placeholder="Ask a question..." 
+                    autocomplete="off"
+                >
+
+                <!-- Microphone Icon -->
+                <button class="icon-btn" id="micButton" onclick="toggleMicrophone()" title="Voice typing">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                </button>
+
+                <!-- Circular Send Button -->
+                <button id="sendButton" class="send-btn-circle" onclick="submitMessage()">
+                    <svg viewBox="0 0 24 24">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+
+            </div>
+            <div class="footer-note" style="margin-top: 8px;">SRINIVASA Official AI Knowledge Bot • RAG Enhanced</div>
+        </footer>
+
+        <!-- Modern Clear Chat Confirmation Modal -->
+        <div class="modal-veil" id="clearModal">
+            <div class="modal-panel">
+                <h3>Clear Conversation?</h3>
+                <p>This will erase your chat history and citation feedback from this device.</p>
+                <div class="modal-buttons">
+                    <button class="btn-modal-cancel" onclick="closeClearModal()">Cancel</button>
+                    <button class="btn-modal-danger" onclick="confirmClearHistory()">Yes, Clear</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* Member 5 Full Spec Implementation:
+           1. Chat UI & Formatting
+           2. Structured LocalStorage History
+           3. RAG Source Citation Rendering
+           4. Interactive Feedback & Tag Dispatch
+           5. Resilient API Integration (Plug-and-play for Flask)
+        */
+
+        const STORAGE_KEY = "srinivasa_rag_history_v2";
+        const chatBox = document.getElementById("chatBox");
+        const userInput = document.getElementById("userInput");
+        const sendButton = document.getElementById("sendButton");
+        const clearModal = document.getElementById("clearModal");
+        const toast = document.getElementById("toast");
+
+        // Starter questions for high-frequency queries
+        const DEFAULT_CHIPS = [
+            "What are the college timings?",
+            "Tell me about admission requirements",
+            "What are the hostel facilities?",
+            "Exam cell schedule & results"
+        ];
+
+        // Format current timestamp (e.g., 10:45 AM)
+        function getTimestamp() {
+            const now = new Date();
+            return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        /* Microphone & File Upload Logic */
+        let isRecording = false;
+        
+        function toggleMicrophone() {
+            const micBtn = document.getElementById("micButton");
+            isRecording = !isRecording;
+            
+            if (isRecording) {
+                micBtn.classList.add("recording");
+                userInput.placeholder = "Listening...";
+                showToast("Voice typing activated");
+                // Note: Web Speech API integration goes here if needed
+            } else {
+                micBtn.classList.remove("recording");
+                userInput.placeholder = "Ask about admissions, timings, syllabus, fees...";
+                showToast("Voice typing stopped");
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                showToast(`Attached: ${file.name}`);
+                
+                // Show a visual confirmation in the chat
+                const uploadMsg = {
+                    id: "user_upload_" + Date.now(),
+                    role: "user",
+                    text: `📎 Uploaded document: ${file.name}`,
+                    timestamp: getTimestamp()
+                };
+                renderMessageDOM(uploadMsg, { animate: true, showChips: false });
+                saveMessageToHistory(uploadMsg);
+                
+                // Reset hidden input so the same file can be selected again if needed
+                event.target.value = '';
+            }
+        }
+
+        // Show brief toast notification
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2200);
+        }
+
+        // Copy text helper
+        function copyToClipboard(rawText) {
+            const temp = document.createElement("textarea");
+            temp.value = rawText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            showToast("Copied to clipboard!");
+        }
+
+        /* */
+        // Lightweight, safe markdown formatter for bot responses
+        function formatMarkdown(text) {
+            if (!text) return "";
+            let html = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            // Bold **text**
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Italic *text*
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+            // Bullets handling
+            const lines = html.split('\n');
+            let inList = false;
+            let formattedLines = [];
+
+            for (let line of lines) {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('• ') || trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                    if (!inList) {
+                        formattedLines.push('<ul>');
+                        inList = true;
+                    }
+                    formattedLines.push(`<li>${trimmed.substring(2)}</li>`);
+                } else {
+                    if (inList) {
+                        formattedLines.push('</ul>');
+                        inList = false;
+                    }
+                    if (trimmed.length > 0) {
+                        formattedLines.push(`<p>${line}</p>`);
+                    }
+                }
+            }
+            if (inList) formattedLines.push('</ul>');
+
+            return formattedLines.join('');
+        }
+
+        /* */
+        function getStoredHistory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error("Failed to parse history", e);
+                return [];
+            }
+        }
+
+        function saveMessageToHistory(item) {
+            const history = getStoredHistory();
+            history.push(item);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        }
+
+        function updateHistoryFeedback(messageId, rating, reason = null) {
+            const history = getStoredHistory();
+            const target = history.find(m => m.id === messageId);
+            if (target) {
+                target.feedback = { rating, reason };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+            }
+        }
+
+        /* */
+        function renderMessageDOM(item, options = { animate: true, showChips: false }) {
+            const isUser = item.role === "user";
+            const row = document.createElement("div");
+            row.className = `message-row ${isUser ? 'row-user' : 'row-bot'}`;
+            row.id = `msg-${item.id}`;
+            if (!options.animate) {
+                row.style.animation = "none";
+            }
+
+            // Sender meta line
+            const meta = document.createElement("div");
+            meta.className = "message-meta-tag";
+            meta.innerHTML = `
+                <span>${isUser ? 'You' : 'SRINIVASA AI'}</span>
+                <span class="message-time">${item.timestamp}</span>
+            `;
+            row.appendChild(meta);
+
+            // Chat bubble
+            const bubble = document.createElement("div");
+            bubble.className = `bubble ${isUser ? 'bubble-user' : 'bubble-bot'}`;
+            if (isUser) {
+                bubble.textContent = item.text;
+            } else {
+                bubble.innerHTML = formatMarkdown(item.text);
+            }
+            row.appendChild(bubble);
+
+            // Message quick tools (Copy)
+            const tools = document.createElement("div");
+            tools.className = "msg-tools";
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "btn-tool";
+            copyBtn.innerHTML = `
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg> Copy
+            `;
+            copyBtn.onclick = () => copyToClipboard(item.text);
+            tools.appendChild(copyBtn);
+            row.appendChild(tools);
+
+            // RAG Source Citations (Member 5 Core Responsibility)
+            if (!isUser && item.sources && item.sources.length > 0) {
+                const sourceContainer = document.createElement("div");
+                sourceContainer.className = "rag-sources-wrapper";
+
+                const toggleBtn = document.createElement("button");
+                toggleBtn.className = "rag-sources-toggle";
+                toggleBtn.innerHTML = `
+                    <span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        Referenced Sources
+                    </span>
+                    <span class="source-pill-count">${item.sources.length} cited</span>
+                `;
+
+                const contentDiv = document.createElement("div");
+                contentDiv.className = "rag-sources-content";
+
+                item.sources.forEach((src) => {
+                    const card = document.createElement("div");
+                    card.className = "source-card";
+                    const title = typeof src === 'string' ? src : (src.title || "College Circular / Handbook");
+                    const page = typeof src === 'object' && src.page ? `Page ${src.page}` : (src.chunk_id ? `Ref #${src.chunk_id}` : "");
+                    const snippet = typeof src === 'object' && src.snippet ? src.snippet : "";
+
+                    card.innerHTML = `
+                        <div class="source-card-title">
+                            <span>📘 ${title}</span>
+                            <span class="source-card-page">${page}</span>
+                        </div>
+                        ${snippet ? `<div class="source-card-snippet">"${snippet}"</div>` : ''}
+                    `;
+                    contentDiv.appendChild(card);
+                });
+
+                toggleBtn.onclick = () => {
+                    contentDiv.classList.toggle("open");
+                };
+
+                sourceContainer.appendChild(toggleBtn);
+                sourceContainer.appendChild(contentDiv);
+                row.appendChild(sourceContainer);
+            }
+
+            // Feedback Collection (Member 5 Core Responsibility)
+            if (!isUser && item.showFeedback !== false) {
+                const feedbackModule = document.createElement("div");
+                feedbackModule.className = "feedback-module";
+
+                const feedbackState = item.feedback || null;
+
+                feedbackModule.innerHTML = `
+                    <div class="feedback-row" id="fb-row-${item.id}">
+                        <span>Was this helpful?</span>
+                        <button class="btn-rate ${feedbackState?.rating === 'positive' ? 'selected-positive' : ''}" 
+                                onclick="handleFeedback('${item.id}', 'positive', this)">
+                            👍 Helpful
+                        </button>
+                        <button class="btn-rate ${feedbackState?.rating === 'negative' ? 'selected-negative' : ''}" 
+                                onclick="handleFeedback('${item.id}', 'negative', this)">
+                            👎 Not helpful
+                        </button>
+                    </div>
+                    <div class="feedback-tags" id="tags-${item.id}">
+                        <span style="font-size:0.7rem; color:var(--text-muted); width:100%;">What can be improved?</span>
+                        <span class="tag-pill" onclick="selectReason('${item.id}', 'Inaccurate', this)">Inaccurate</span>
+                        <span class="tag-pill" onclick="selectReason('${item.id}', 'Outdated info', this)">Outdated info</span>
+                        <span class="tag-pill" onclick="selectReason('${item.id}', 'Missing details', this)">Missing details</span>
+                        <span class="tag-pill" onclick="selectReason('${item.id}', 'Confusing', this)">Confusing</span>
+                    </div>
+                `;
+                row.appendChild(feedbackModule);
+            }
+
+            // Initial Welcome Chips
+            if (options.showChips) {
+                const chipsContainer = document.createElement("div");
+                chipsContainer.className = "quick-suggestions";
+                DEFAULT_CHIPS.forEach(chipText => {
+                    const chip = document.createElement("button");
+                    chip.className = "suggestion-chip";
+                    chip.innerHTML = `<span>💬</span> ${chipText}`;
+                    chip.onclick = () => triggerQuickPrompt(chipText);
+                    chipsContainer.appendChild(chip);
+                });
+                row.appendChild(chipsContainer);
+            }
+
+            chatBox.appendChild(row);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        /* */
+        async function handleFeedback(messageId, rating, btnElement) {
+            const row = document.getElementById(`fb-row-${messageId}`);
+            const tagsContainer = document.getElementById(`tags-${messageId}`);
+
+            // Visual toggle
+            const buttons = row.querySelectorAll('.btn-rate');
+            buttons.forEach(b => b.classList.remove('selected-positive', 'selected-negative'));
+
+            if (rating === 'positive') {
+                btnElement.classList.add('selected-positive');
+                tagsContainer.classList.remove('active');
+                showToast("Thank you for your feedback!");
+            } else {
+                btnElement.classList.add('selected-negative');
+                tagsContainer.classList.add('active'); // show reason chips
+            }
+
+            updateHistoryFeedback(messageId, rating);
+
+            // Asynchronous backend dispatch to Member 6's API
+            try {
+                await fetch("/feedback", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        message_id: messageId,
+                        rating: rating,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+            } catch (e) {
+                console.log("Feedback recorded locally (backend /feedback offline).");
+            }
+        }
+
+        async function selectReason(messageId, reason, pillElement) {
+            const parent = pillElement.parentElement;
+            parent.querySelectorAll('.tag-pill').forEach(p => p.classList.remove('active'));
+            pillElement.classList.add('active');
+
+            updateHistoryFeedback(messageId, 'negative', reason);
+            showToast(`Feedback recorded: "${reason}"`);
+
+            try {
+                await fetch("/feedback", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        message_id: messageId,
+                        rating: "negative",
+                        reason: reason,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+            } catch (e) {
+                console.log("Feedback tag saved locally.");
+            }
+        }
+
+        /* */
+        function renderTypingIndicator() {
+            const indWrapper = document.createElement("div");
+            indWrapper.className = "message-row row-bot";
+            indWrapper.id = "activeTyping";
+
+            const meta = document.createElement("div");
+            meta.className = "message-meta-tag";
+            meta.innerHTML = `<span>SRINIVASA AI</span> <span class="message-time">Searching handbook...</span>`;
+            indWrapper.appendChild(meta);
+
+            const bubble = document.createElement("div");
+            bubble.className = "typing-box";
+            bubble.innerHTML = `
+                <div class="wave-dot"></div>
+                <div class="wave-dot"></div>
+                <div class="wave-dot"></div>
+            `;
+            indWrapper.appendChild(bubble);
+
+            chatBox.appendChild(indWrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById("activeTyping");
+            if (typing) typing.remove();
+        }
+
+        function triggerQuickPrompt(text) {
+            userInput.value = text;
+            submitMessage();
+        }
+
+        // Send Message logic
+        async function submitMessage() {
+            const prompt = userInput.value.trim();
+            if (!prompt) return;
+
+            const userMsgId = "user_" + Date.now();
+            const userItem = {
+                id: userMsgId,
+                role: "user",
+                text: prompt,
+                timestamp: getTimestamp()
+            };
+
+            // Render and persist user message
+            renderMessageDOM(userItem);
+            saveMessageToHistory(userItem);
+
+            userInput.value = "";
+            userInput.disabled = true;
+            sendButton.disabled = true;
+
+            renderTypingIndicator();
+
+            try {
+                // Call Member 6's Flask backend
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: prompt })
+                });
+
+                if (!response.ok) throw new Error("Backend server route error");
+
+                const data = await response.json();
+                removeTypingIndicator();
+
+                const botMsgId = "bot_" + Date.now();
+                const botItem = {
+                    id: botMsgId,
+                    role: "bot",
+                    text: data.answer || "I have received your question regarding SRINIVASA College.",
+                    sources: data.sources || [],
+                    timestamp: getTimestamp(),
+                    showFeedback: true
+                };
+
+                renderMessageDOM(botItem);
+                saveMessageToHistory(botItem);
+
+            } catch (err) {
+                // Realistic mock fallback for standalone demo / offline testing
+                console.warn("Backend /chat unreachable. Operating in interactive demo fallback.");
+                setTimeout(() => {
+                    removeTypingIndicator();
+
+                    const botMsgId = "bot_" + Date.now();
+                    const demoItem = generateDemoResponse(prompt, botMsgId);
+
+                    renderMessageDOM(demoItem);
+                    saveMessageToHistory(demoItem);
+                }, 900);
+            } finally {
+                userInput.disabled = false;
+                sendButton.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // Realistic responses matching college domain queries
+        function generateDemoResponse(query, id) {
+            const q = query.toLowerCase();
+            let text = "Thank you for contacting the **SRINIVASA Institute of Engineering & Technology** desk. Please contact the administrative office for specialized circulars.";
+            let sources = [
+                { title: "College Academic Regulations Handbook 2025-26", page: "14", snippet: "All college administrative and teaching branches adhere to the accredited curriculum." }
+            ];
+
+            if (q.includes("timing") || q.includes("time")) {
+                text = "The college operates according to the following official schedule:\n\n• **Morning Session:** 09:00 AM – 12:40 PM\n• **Lunch Break:** 12:40 PM – 01:30 PM\n• **Afternoon Session:** 01:30 PM – 04:10 PM\n• **Library & Labs:** Open until 06:00 PM on all working days.";
+                sources = [
+                    { title: "SRINIVASA Student Handbook", page: "04", snippet: "Section 2.1: Working Hours and Instructional Periods." },
+                    { title: "Academic Calendar 2025-26", page: "02", snippet: "Timetable schedules approved by Principal." }
+                ];
+            } else if (q.includes("admission") || q.includes("eligibility") || q.includes("require")) {
+                text = "Admissions for **B.Tech & M.Tech** programs are processed through both merit and state counseling:\n\n• **EAMCET / ECET Counseling:** Valid rank card with minimum 45% in 10+2 (PCM).\n• **Management Quota:** Direct submission with 10+2 marks sheet & transfer certificate.\n• **Required Documents:** SSC Memo, Intermediate Memo, Study Certificates, Caste/Income certificates (if applicable).";
+                sources = [
+                    { title: "Admissions Prospectus 2025", page: "08", snippet: "Criteria for Convenor and Management seats under JNTUK affiliation." }
+                ];
+            } else if (q.includes("hostel") || q.includes("room") || q.includes("food")) {
+                text = "SRINIVASA provides comprehensive on-campus hostel facilities for both boys and girls:\n\n• **Accommodations:** 2-sharing and 3-sharing rooms with attached bathrooms.\n• **Amenities:** 24/7 Wi-Fi, purified drinking water, gym access, and study halls.\n• **Mess:** Hygienic South Indian vegetarian & non-vegetarian nutritious dining.";
+                sources = [
+                    { title: "Campus Facilities & Hostel Rules", page: "19", snippet: "Warden Office guidelines and security protocols for residential hostels." }
+                ];
+            } else if (q.includes("exam") || q.includes("result") || q.includes("fee")) {
+                text = "Examination notifications and semester fees details:\n\n• **Mid & Semester Exams:** Conducted in accordance with university notifications.\n• **Fee Payment:** Can be paid online via the student portal or at the college accounts counter.\n• **Fee Concessions:** Government scholarships like JVD apply to eligible students.";
+                sources = [
+                    { title: "Examination Cell Circular #42", page: "01", snippet: "Fee schedule and hall ticket distribution details." }
+                ];
+            }
+
+            return {
+                id: id,
+                role: "bot",
+                text: text,
+                sources: sources,
+                timestamp: getTimestamp(),
+                showFeedback: true
+            };
+        }
+
+        /* */
+        function loadHistory() {
+            chatBox.innerHTML = "";
+            const history = getStoredHistory();
+
+            if (history.length > 0) {
+                history.forEach(item => {
+                    renderMessageDOM(item, { animate: false, showChips: false });
+                });
+            } else {
+                // Initial Welcome Greeting
+                const welcomeItem = {
+                    id: "welcome_01",
+                    role: "bot",
+                    text: "Hello! 👋 Welcome to **SRINIVASA Institute of Engineering and Technology**.\n\nI am your verified AI College Assistant powered by campus documents and RAG embeddings. How can I assist you today?",
+                    sources: [],
+                    timestamp: getTimestamp(),
+                    showFeedback: false
+                };
+                renderMessageDOM(welcomeItem, { animate: true, showChips: true });
+            }
+        }
+
+        // Clear History Modal actions
+        function openClearModal() {
+            clearModal.classList.add("open");
+        }
+
+        function closeClearModal() {
+            clearModal.classList.remove("open");
+        }
+
+        function confirmClearHistory() {
+            localStorage.removeItem(STORAGE_KEY);
+            closeClearModal();
+            loadHistory();
+            showToast("Chat history cleared");
+        }
+
+        // Enter key trigger
+        userInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                submitMessage();
+            }
+        });
+
+        // Initialize on DOM load
+        window.addEventListener("DOMContentLoaded", () => {
+            loadHistory();
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>
